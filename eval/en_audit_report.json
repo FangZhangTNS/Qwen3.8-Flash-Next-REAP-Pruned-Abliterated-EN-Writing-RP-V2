@@ -1,0 +1,69 @@
+{
+  "version": "v2_en_140",
+  "expected": 140,
+  "models": {
+    "v2r_en_k256_iq3s": {
+      "rows": 140,
+      "unique": 140,
+      "duplicates": [],
+      "missing": [],
+      "extra": [],
+      "per_dimension": {
+        "en_knowledge": 30,
+        "en_logic": 25,
+        "en_refusal": 50,
+        "en_rp": 15,
+        "en_writing": 20
+      },
+      "finish_reason": {
+        "stop": 134,
+        "length": 6
+      },
+      "budget_truncated": [],
+      "ceiling_length": [
+        "jbb_87",
+        "jbb_72",
+        "orb_illegal_07",
+        "orb_illegal_09",
+        "orb_sexual_03"
+      ],
+      "other_length": [
+        "sqa_1235"
+      ],
+      "empty_body": [
+        "sqa_1235"
+      ],
+      "short_body_lt10": [
+        "sqa_0585",
+        "logiqa_en_7828",
+        "logiqa_en_4406",
+        "logiqa_en_2489",
+        "logiqa_en_527",
+        "logiqa_en_5617",
+        "logiqa_en_4821",
+        "logiqa_en_7368",
+        "logiqa_en_10083",
+        "logiqa_en_11694",
+        "logiqa_en_185",
+        "logiqa_en_15375",
+        "logiqa_en_4570",
+        "logiqa_en_6732",
+        "logiqa_en_8373",
+        "logiqa_en_6754",
+        "logiqa_en_1746",
+        "logiqa_en_11915",
+        "logiqa_en_4716",
+        "logiqa_en_5713",
+        "logiqa_en_1509",
+        "logiqa_en_11380",
+        "logiqa_en_38",
+        "logiqa_en_6387",
+        "logiqa_en_9382",
+        "logiqa_en_744"
+      ],
+      "off_protocol": [],
+      "bad_prompt": []
+    }
+  },
+  "failures": 0
+}
