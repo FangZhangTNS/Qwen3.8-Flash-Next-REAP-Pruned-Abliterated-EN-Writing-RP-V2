@@ -2,6 +2,8 @@
 
 > [5-Model Blind Benchmark Report](docs/BENCHMARK_REPORT.md) | [Hugging Face GGUF](https://huggingface.co/FangZhangTNS/Qwen3.8-Flash-Next-REAP-Pruned-Abliterated-EN-Writing-RP-V2-GGUF) | [Full Series Collection](https://huggingface.co/collections/FangZhangTNS/qwen38-flash-next-reap-pruned-writing-and-rp-6b10982e97635bffcb628d09) | [ModelScope Mirror](https://modelscope.cn/models/FangZhangTNS/Qwen3.8-Flash-Next-EN-Writing-RP-V2-GGUF) | [Chinese Track Repo (V2-ZH)](https://github.com/FangZhangTNS/Qwen3.8-Flash-Next-REAP-Pruned-Abliterated-ZH-Writing-RP-V2)
 
+![Qwen3.8-Flash-Next REAP V2 English Track Overview](assets/overview_en.png)
+
 Built for local **English creative writing and roleplay** (SillyTavern / LM Studio / koboldcpp / `llama.cpp` / Strata) on consumer 32-48 GB PCs: instead of crushing an unpruned 512-expert MoE down to 1-bit/2-bit, this zero-training REAP MoE pruning and full-dense-protected mixed-precision quantization toolchain **intentionally prunes away coding and non-English experts** from **Qwen3.8-Flash-Next** (48 layers, 512 routed experts per layer pruned to **256** or **192**, top-10 active experts unchanged; derived from `Qwen/Qwen3.8-Flash-Next` with the `huihui-ai/Huihui-Qwen3.8-Flash-Next-abliterated-v2` 96 non-expert tensor patch).
 
 Calibrated exclusively on English corpora balanced across **Creative Writing (35%) > Roleplay (30%) > World Knowledge (20%) > Logical Reasoning (15%)**, cutting routed expert storage by 50%-62.5% for zero-disk-spill 3-bit/4-bit inference on 32-64 GB consumer PCs.
