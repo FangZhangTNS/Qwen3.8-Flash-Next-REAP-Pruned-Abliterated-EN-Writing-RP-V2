@@ -1,8 +1,8 @@
-# Qwen3.8-Flash-Next-EN-Writing-RP-V2
+# Qwen3.8-Flash-Next-REAP-Pruned-Abliterated-EN-Writing-RP-V2
 
-> [5-Model Blind Benchmark Report](docs/BENCHMARK_REPORT.md) | [Hugging Face GGUF](https://huggingface.co/FangZhang5959/Qwen3.8-Flash-Next-EN-Writing-RP-V2-GGUF) | [ModelScope Mirror](https://modelscope.cn/models/FangZhangTNS/Qwen3.8-Flash-Next-EN-Writing-RP-V2-GGUF) | [Chinese Track Repo (V2-ZH)](https://github.com/FangZhangTNS/Qwen3.8-Flash-Next-ZH-Writing-RP-V2)
+> [5-Model Blind Benchmark Report](docs/BENCHMARK_REPORT.md) | [Hugging Face GGUF](https://huggingface.co/FangZhang5959/Qwen3.8-Flash-Next-REAP-Pruned-Abliterated-EN-Writing-RP-V2-GGUF) | [Full Series Collection](https://huggingface.co/collections/FangZhang5959/qwen38-flash-next-reap-pruned-writing-and-rp-6b10982e97635bffcb628d09) | [ModelScope Mirror](https://modelscope.cn/models/FangZhangTNS/Qwen3.8-Flash-Next-EN-Writing-RP-V2-GGUF) | [Chinese Track Repo (V2-ZH)](https://github.com/FangZhangTNS/Qwen3.8-Flash-Next-REAP-Pruned-Abliterated-ZH-Writing-RP-V2)
 
-Zero-training MoE expert pruning and full-dense-protected mixed-precision quantization toolchain for the **English balanced track (`V2-EN`)** of **Qwen3.8-Flash-Next** (48 layers, 512 routed experts per layer pruned to **256** or **192**, top-10 active experts unchanged; derived from `Qwen/Qwen3.8-Flash-Next` with the `huihui-ai/Huihui-Qwen3.8-Flash-Next-abliterated-v2` 96 non-expert tensor patch).
+Built for local **English creative writing and roleplay** (SillyTavern / LM Studio / koboldcpp / `llama.cpp` / Strata) on consumer 32-48 GB PCs: instead of crushing an unpruned 512-expert MoE down to 1-bit/2-bit, this zero-training REAP MoE pruning and full-dense-protected mixed-precision quantization toolchain **intentionally prunes away coding and non-English experts** from **Qwen3.8-Flash-Next** (48 layers, 512 routed experts per layer pruned to **256** or **192**, top-10 active experts unchanged; derived from `Qwen/Qwen3.8-Flash-Next` with the `huihui-ai/Huihui-Qwen3.8-Flash-Next-abliterated-v2` 96 non-expert tensor patch).
 
 Calibrated exclusively on English corpora balanced across **Creative Writing (35%) > Roleplay (30%) > World Knowledge (20%) > Logical Reasoning (15%)**, cutting routed expert storage by 50%-62.5% for zero-disk-spill 3-bit/4-bit inference on 32-64 GB consumer PCs.
 
@@ -12,7 +12,7 @@ Calibrated exclusively on English corpora balanced across **Creative Writing (35
 
 1. **Zero-Disk-Spill 3-bit/4-bit on 32-48 GB Consumer PCs (No SSD Swap Crawl, No 1-bit Degradation)**: Unpruned 512-expert `Qwen3.8-Flash-Next` builds (including full-weight writing/unslop fine-tunes at `72-104 GiB`) require `64 GB+` RAM for zero-spill operation; on 32 GB machines they either rely on slow SSD expert swapping (`~2.5-10 tok/s`) or fall back to degraded 1-bit/2-bit quants, while 27B-31B dense writing models require 24 GB+ VRAM GPUs. V2-EN compresses the expert segment to **`20.47-30.47 GiB`**, enabling **100% VRAM+RAM residency with 0 expert file reads** across `32G+8G` to `48G+16G` PCs (`48.7-78.4 tok/s` decode and `2,011-2,434 tok/s` 4K prefill on native `47G+16G`).
 2. **Half the Experts, No Significant Degradation vs. the Unpruned 512 Anchor**: In the 5-model x 140-question blind eval (anchor `base_huihui512_iq4xs = 1500`), both `k256` tiers stay within the anchor's 95% confidence interval -- the 48G+16G zero-spill sweet spot **`en-k256-IQ3_S`** scores `1508` V2 Elo (`[1446, 1566]`, `1500` equal-weight, Writing `1560` / EQ-Bench `76.7`, RP mean `8.95`, `0.0%` Over-Refusal), and **`en-k256-IQ4_XS`** scores `1492` (`[1440, 1541]`, Knowledge `16.7%`, Logic `88.0%`). Both `k256` tiers record **0 empty / 0 repetition / 0 truncation** on all 35 production Writing+RP prompts. *(Because per-track Writing/RP sample sizes are small at 20+15 prompts and `deepseek-v4.1-flash` is not itself a strong creative-writing model, overlapping 95% CIs indicate parity / no obvious degradation rather than superiority over the 512 base.)*
-3. **Dedicated English Calibration (Zero Cross-Language Expert Contention)**: Coding and non-English expert slots are pruned to preserve English literary prose, multi-turn character consistency, world knowledge, and reasoning (for Chinese creative writing/RP, use the independent [V2-ZH track](https://github.com/FangZhangTNS/Qwen3.8-Flash-Next-ZH-Writing-RP-V2)).
+3. **Dedicated English Calibration (Zero Cross-Language Expert Contention)**: Coding and non-English expert slots are pruned to preserve English literary prose, multi-turn character consistency, world knowledge, and reasoning (for Chinese creative writing/RP, use the independent [V2-ZH track](https://github.com/FangZhangTNS/Qwen3.8-Flash-Next-REAP-Pruned-Abliterated-ZH-Writing-RP-V2)).
 4. **Full Dense-Layer Protection + True Super Experts + Out-of-the-Box Chat Template**: All 48 layers of `hc_*`, `output_hc_*`, `ssm_(alpha|beta)`, and `ple_(key|value)` locked to `BF16` (388 tensors), `attn_*`, `ssm_out`, `ffn_*_shexp`, and `token_embd` to `Q8_0` (301 tensors), `output.weight` to `Q6_K`, and `IQ3_S` edge layers L0-3/L44-47 to `IQ4_XS` (Strata `96 exact / 0 rounded`); 35 true English attention-sink Super Experts whitelisted (`scripts/patch_super_experts_hook.py`); fixed Qwen3.8 chat template (`{%- generation %}` removed) embedded directly in GGUF metadata -- **zero `--chat-template-file` needed** in `llama.cpp`, LM Studio, koboldcpp, or Strata, while retaining 262K context and optional multimodal vision (`mmproj`).
 5. **Honest Trade-offs**: Coding capability is intentionally pruned; V2-EN is built for creative writing, roleplay, and local research, not software engineering or 24 GB RAM hosts.
 
@@ -39,7 +39,7 @@ Calibrated exclusively on English corpora balanced across **Creative Writing (35
 | **32 GB RAM + 12 GB VRAM** (clean background) | **`en-k192-IQ3_S`** (`52.70 GiB`, 262K + MTP, `--kv-resident 20480`) | 100% VRAM + locked RAM, 0 expert file reads (`22.59 GiB` working set) |
 | **32 GB RAM + 8 GB VRAM** (clean background) | **`en-k192-IQ3_S`** (`52.70 GiB`, **128K/64K, NO MTP, keep `--spec 2`**) | Verified `6.79-6.95 GiB` pure Strata VRAM, **0 file reads** (`1,326-1,404 t/s` 4K prefill, `18.7-30.7 t/s` decode) |
 
-> Need Chinese creative writing/RP instead? See [Qwen3.8-Flash-Next-ZH-Writing-RP-V2](https://github.com/FangZhangTNS/Qwen3.8-Flash-Next-ZH-Writing-RP-V2) (or [V1](https://github.com/FangZhangTNS/Qwen3.8-Flash-Next-ZH-Writing-RP) for 24 GB RAM + 8 GB VRAM Chinese RP).
+> Need Chinese creative writing/RP instead? See [Qwen3.8-Flash-Next-REAP-Pruned-Abliterated-ZH-Writing-RP-V2](https://github.com/FangZhangTNS/Qwen3.8-Flash-Next-REAP-Pruned-Abliterated-ZH-Writing-RP-V2) (or [V1](https://github.com/FangZhangTNS/Qwen3.8-Flash-Next-ZH-Writing-RP) for 24 GB RAM + 8 GB VRAM Chinese RP).
 
 ---
 
@@ -48,10 +48,10 @@ Calibrated exclusively on English corpora balanced across **Creative Writing (35
 Paste the prompt below into your local coding or desktop agent to inspect your hardware, pick the right zero-disk-spill tier, verify SHA-256, and configure Strata or `llama.cpp`:
 
 ```text
-Please help me deploy Qwen3.8-Flash-Next-EN-Writing-RP-V2 locally on this machine. Follow these steps strictly:
+Please help me deploy Qwen3.8-Flash-Next-REAP-Pruned-Abliterated-EN-Writing-RP-V2 locally on this machine. Follow these steps strictly:
 
 1. Check the latest upstream docs first:
-   - Read https://github.com/FangZhangTNS/Qwen3.8-Flash-Next-EN-Writing-RP-V2/blob/main/README.md (hardware tiers, 48G+16G sweet spot en-k256-IQ3_S, mandatory --kv-resident 20480 on 32 GB RAM, and 32G+8G no-MTP preset with --spec 2).
+   - Read https://github.com/FangZhangTNS/Qwen3.8-Flash-Next-REAP-Pruned-Abliterated-EN-Writing-RP-V2/blob/main/README.md (hardware tiers, 48G+16G sweet spot en-k256-IQ3_S, mandatory --kv-resident 20480 on 32 GB RAM, and 32G+8G no-MTP preset with --spec 2).
    - Read https://github.com/Niko1221/Strata for the latest Strata Desktop App & engine installation instructions.
 2. Inspect my hardware before recommending a tier:
    - Check OS, CPU, total & currently available RAM, GPU model & VRAM, and free space on the fastest NVMe SSD.
@@ -63,9 +63,9 @@ Please help me deploy Qwen3.8-Flash-Next-EN-Writing-RP-V2 locally on this machin
    - 32 GB RAM + 8 GB VRAM (clean background): en-k192-IQ3_S (52.70 GiB) using the verified 32G+8G 0-spill preset: disable MTP (remove --mtp* and --coupled-draft, MUST keep --spec 2), use --max-context 131072 --kv k8v4 --kv-resident 20480 (or 64K in-VRAM KV: --max-context 65536 --kv k8v4 without --kv-resident) plus --resident-experts --conversation-cache-mib 0 --lookup-max-t 0.
    - Note: on 64 GB+ RAM, high VRAM, or unified-memory Mac, all V2-EN GGUFs embed the fixed chat template and run directly in llama.cpp / LM Studio / koboldcpp without --chat-template-file.
 4. Provide direct links and exact SHA-256 hashes from the V2-EN model repo, and wait for my confirmation between two download options (52.7-62.7 GiB file -- do not start downloading without confirmation):
-   - Hugging Face: https://huggingface.co/FangZhang5959/Qwen3.8-Flash-Next-EN-Writing-RP-V2-GGUF
+   - Hugging Face: https://huggingface.co/FangZhang5959/Qwen3.8-Flash-Next-REAP-Pruned-Abliterated-EN-Writing-RP-V2-GGUF
    - ModelScope mirror: https://modelscope.cn/models/FangZhangTNS/Qwen3.8-Flash-Next-EN-Writing-RP-V2-GGUF
-   - HF-Mirror: https://hf-mirror.com/FangZhang5959/Qwen3.8-Flash-Next-EN-Writing-RP-V2-GGUF
+   - HF-Mirror: https://hf-mirror.com/FangZhang5959/Qwen3.8-Flash-Next-REAP-Pruned-Abliterated-EN-Writing-RP-V2-GGUF
    - Option 1 (Recommended -- I download myself): I download the GGUF + matching expert-profile-en-*.bin to my NVMe SSD using my browser/IDM/aria2 and hand you the path for SHA-256 verification and setup.
    - Option 2 (Multi-threaded download by you): Verify >= 130 GiB free space on the target NVMe drive; never use single-threaded curl/wget for 50+ GiB files -- prefer aria2c (-x 16 -s 16 -k 1M -c), hf download with HF_HUB_ENABLE_HF_TRANSFER=1, or a Python stdlib (urllib.request + concurrent.futures) 8-16 thread HTTP Range resumable downloader, then verify SHA-256 and clean up temp chunks.
 5. Configure, smoke-test, and report:
@@ -79,7 +79,7 @@ Please help me deploy Qwen3.8-Flash-Next-EN-Writing-RP-V2 locally on this machin
 
 ## Model Repository & File Matrix (4 GGUF Tiers)
 
-Hosted on [Hugging Face (`FangZhang5959/Qwen3.8-Flash-Next-EN-Writing-RP-V2-GGUF`)](https://huggingface.co/FangZhang5959/Qwen3.8-Flash-Next-EN-Writing-RP-V2-GGUF) and mirrored on [ModelScope](https://modelscope.cn/models/FangZhangTNS/Qwen3.8-Flash-Next-EN-Writing-RP-V2-GGUF) / [HF-Mirror](https://hf-mirror.com/FangZhang5959/Qwen3.8-Flash-Next-EN-Writing-RP-V2-GGUF):
+Hosted on [Hugging Face (`FangZhang5959/Qwen3.8-Flash-Next-REAP-Pruned-Abliterated-EN-Writing-RP-V2-GGUF`)](https://huggingface.co/FangZhang5959/Qwen3.8-Flash-Next-REAP-Pruned-Abliterated-EN-Writing-RP-V2-GGUF) and mirrored on [ModelScope](https://modelscope.cn/models/FangZhangTNS/Qwen3.8-Flash-Next-EN-Writing-RP-V2-GGUF) / [HF-Mirror](https://hf-mirror.com/FangZhang5959/Qwen3.8-Flash-Next-REAP-Pruned-Abliterated-EN-Writing-RP-V2-GGUF):
 
 | Tier | Filename | Experts | Total Size | Expert Segment | PLE Segment | Strict 0-Spill Hardware Tier | SHA-256 |
 | --- | --- | ---: | ---: | ---: | ---: | --- | --- |
@@ -204,6 +204,14 @@ Anchored against the **same-lineage unpruned 512-expert `base_huihui512_iq4xs`**
 
 - **Intended Scope**: Designed for English creative writing, roleplay, and general reasoning -- not software engineering or encyclopedic fact lookup.
 - **Data-Driven Eliminations**: `K128` triggered a 3.1x-3.3x held-out KL cliff and was eliminated; an optional search/web-read tool-loop branch degraded EN main-track held-out KL by `+0.0225` (exceeding the `0.015` gate); router temperature scaling ($\tau > 1$) monotonically worsened KL and was locked to $\tau = 1.00$.
+
+---
+
+## FAQ
+
+- **Why prune coding and non-English experts instead of quantizing the full 512-expert model to 1-bit/2-bit?** On 32-48 GB consumer PCs, full 512-expert Q3/Q4 GGUFs (`72-104 GiB`) spill experts to SSD (`~2.5-10 tok/s`), while 1-bit/2-bit quants degrade prose and dialogue coherence. Domain-calibrated REAP pruning removes 50%-62.5% of coding and non-English experts so `IQ3_S`/`IQ4_XS` experts and full BF16/Q8_0 dense layers stay resident in VRAM+RAM with 0 disk reads; the trade-off is intentionally sacrificed coding and non-English capability.
+- **How does this differ from other Qwen3.8-Flash-Next REAP models?** Public coding/agent REAP models (`sh0wie REAP-288`, `ISTA-DASLab GSQ-RCO-Coder`, `AnonimousA`, `90-008`) keep coding or ops experts at the expense of creative writing. V2-EN inverts the calibration set to preserve English writing, RP consistency, and abliterated 0% over-refusal behavior.
+- **Does it work out of the box with SillyTavern, LM Studio, koboldcpp, `llama.cpp`, and Strata?** Yes. All 4 GGUFs embed the repaired Qwen3.8 chat template in metadata (`{%- generation %}` removed), requiring no `--chat-template-file`. Point SillyTavern to the OpenAI-compatible endpoint of Strata or `llama-server`.
 
 ---
 
