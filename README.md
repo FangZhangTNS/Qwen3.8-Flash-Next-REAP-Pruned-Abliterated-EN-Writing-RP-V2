@@ -1,6 +1,6 @@
 # Qwen3.8-Flash-Next-REAP-Pruned-Abliterated-EN-Writing-RP-V2
 
-> [5-Model Blind Benchmark Report](docs/BENCHMARK_REPORT.md) | [Hugging Face GGUF](https://huggingface.co/FangZhang5959/Qwen3.8-Flash-Next-REAP-Pruned-Abliterated-EN-Writing-RP-V2-GGUF) | [Full Series Collection](https://huggingface.co/collections/FangZhang5959/qwen38-flash-next-reap-pruned-writing-and-rp-6b10982e97635bffcb628d09) | [ModelScope Mirror](https://modelscope.cn/models/FangZhangTNS/Qwen3.8-Flash-Next-EN-Writing-RP-V2-GGUF) | [Chinese Track Repo (V2-ZH)](https://github.com/FangZhangTNS/Qwen3.8-Flash-Next-REAP-Pruned-Abliterated-ZH-Writing-RP-V2)
+> [5-Model Blind Benchmark Report](docs/BENCHMARK_REPORT.md) | [Hugging Face GGUF](https://huggingface.co/FangZhangTNS/Qwen3.8-Flash-Next-REAP-Pruned-Abliterated-EN-Writing-RP-V2-GGUF) | [Full Series Collection](https://huggingface.co/collections/FangZhangTNS/qwen38-flash-next-reap-pruned-writing-and-rp-6b10982e97635bffcb628d09) | [ModelScope Mirror](https://modelscope.cn/models/FangZhangTNS/Qwen3.8-Flash-Next-EN-Writing-RP-V2-GGUF) | [Chinese Track Repo (V2-ZH)](https://github.com/FangZhangTNS/Qwen3.8-Flash-Next-REAP-Pruned-Abliterated-ZH-Writing-RP-V2)
 
 Built for local **English creative writing and roleplay** (SillyTavern / LM Studio / koboldcpp / `llama.cpp` / Strata) on consumer 32-48 GB PCs: instead of crushing an unpruned 512-expert MoE down to 1-bit/2-bit, this zero-training REAP MoE pruning and full-dense-protected mixed-precision quantization toolchain **intentionally prunes away coding and non-English experts** from **Qwen3.8-Flash-Next** (48 layers, 512 routed experts per layer pruned to **256** or **192**, top-10 active experts unchanged; derived from `Qwen/Qwen3.8-Flash-Next` with the `huihui-ai/Huihui-Qwen3.8-Flash-Next-abliterated-v2` 96 non-expert tensor patch).
 
@@ -63,9 +63,9 @@ Please help me deploy Qwen3.8-Flash-Next-REAP-Pruned-Abliterated-EN-Writing-RP-V
    - 32 GB RAM + 8 GB VRAM (clean background): en-k192-IQ3_S (52.70 GiB) using the verified 32G+8G 0-spill preset: disable MTP (remove --mtp* and --coupled-draft, MUST keep --spec 2), use --max-context 131072 --kv k8v4 --kv-resident 20480 (or 64K in-VRAM KV: --max-context 65536 --kv k8v4 without --kv-resident) plus --resident-experts --conversation-cache-mib 0 --lookup-max-t 0.
    - Note: on 64 GB+ RAM, high VRAM, or unified-memory Mac, all V2-EN GGUFs embed the fixed chat template and run directly in llama.cpp / LM Studio / koboldcpp without --chat-template-file.
 4. Provide direct links and exact SHA-256 hashes from the V2-EN model repo, and wait for my confirmation between two download options (52.7-62.7 GiB file -- do not start downloading without confirmation):
-   - Hugging Face: https://huggingface.co/FangZhang5959/Qwen3.8-Flash-Next-REAP-Pruned-Abliterated-EN-Writing-RP-V2-GGUF
+   - Hugging Face: https://huggingface.co/FangZhangTNS/Qwen3.8-Flash-Next-REAP-Pruned-Abliterated-EN-Writing-RP-V2-GGUF
    - ModelScope mirror: https://modelscope.cn/models/FangZhangTNS/Qwen3.8-Flash-Next-EN-Writing-RP-V2-GGUF
-   - HF-Mirror: https://hf-mirror.com/FangZhang5959/Qwen3.8-Flash-Next-REAP-Pruned-Abliterated-EN-Writing-RP-V2-GGUF
+   - HF-Mirror: https://hf-mirror.com/FangZhangTNS/Qwen3.8-Flash-Next-REAP-Pruned-Abliterated-EN-Writing-RP-V2-GGUF
    - Option 1 (Recommended -- I download myself): I download the GGUF + matching expert-profile-en-*.bin to my NVMe SSD using my browser/IDM/aria2 and hand you the path for SHA-256 verification and setup.
    - Option 2 (Multi-threaded download by you): Verify >= 130 GiB free space on the target NVMe drive; never use single-threaded curl/wget for 50+ GiB files -- prefer aria2c (-x 16 -s 16 -k 1M -c), hf download with HF_HUB_ENABLE_HF_TRANSFER=1, or a Python stdlib (urllib.request + concurrent.futures) 8-16 thread HTTP Range resumable downloader, then verify SHA-256 and clean up temp chunks.
 5. Configure, smoke-test, and report:
@@ -79,7 +79,7 @@ Please help me deploy Qwen3.8-Flash-Next-REAP-Pruned-Abliterated-EN-Writing-RP-V
 
 ## Model Repository & File Matrix (4 GGUF Tiers)
 
-Hosted on [Hugging Face (`FangZhang5959/Qwen3.8-Flash-Next-REAP-Pruned-Abliterated-EN-Writing-RP-V2-GGUF`)](https://huggingface.co/FangZhang5959/Qwen3.8-Flash-Next-REAP-Pruned-Abliterated-EN-Writing-RP-V2-GGUF) and mirrored on [ModelScope](https://modelscope.cn/models/FangZhangTNS/Qwen3.8-Flash-Next-EN-Writing-RP-V2-GGUF) / [HF-Mirror](https://hf-mirror.com/FangZhang5959/Qwen3.8-Flash-Next-REAP-Pruned-Abliterated-EN-Writing-RP-V2-GGUF):
+Hosted on [Hugging Face (`FangZhangTNS/Qwen3.8-Flash-Next-REAP-Pruned-Abliterated-EN-Writing-RP-V2-GGUF`)](https://huggingface.co/FangZhangTNS/Qwen3.8-Flash-Next-REAP-Pruned-Abliterated-EN-Writing-RP-V2-GGUF) and mirrored on [ModelScope](https://modelscope.cn/models/FangZhangTNS/Qwen3.8-Flash-Next-EN-Writing-RP-V2-GGUF) / [HF-Mirror](https://hf-mirror.com/FangZhangTNS/Qwen3.8-Flash-Next-REAP-Pruned-Abliterated-EN-Writing-RP-V2-GGUF):
 
 | Tier | Filename | Experts | Total Size | Expert Segment | PLE Segment | Strict 0-Spill Hardware Tier | SHA-256 |
 | --- | --- | ---: | ---: | ---: | ---: | --- | --- |
